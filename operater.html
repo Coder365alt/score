@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Scoreboard Operator</title>
+  <style>
+    body { font-family: sans-serif; text-align: center; padding: 20px; }
+    button { font-size: 20px; padding: 15px 25px; margin: 10px; cursor: pointer; }
+  </style>
+</head>
+<body>
+  <h1>Scoreboard Controls</h1>
+  
+  <div>
+    <h2>Home: <span id="home-score">0</span></h2>
+    <button onclick="sendScore('home', 1)">+1</button>
+    <button onclick="sendScore('home', -1)">-1</button>
+  </div>
+
+  <div>
+    <h2>Away: <span id="away-score">0</span></h2>
+    <button onclick="sendScore('away', 1)">+1</button>
+    <button onclick="sendScore('away', -1)">-1</button>
+  </div>
+
+  <br>
+  <button onclick="socket.emit('resetScores')" style="background: #ff4d4d; color: white;">Reset All</button>
+
+  <script src="/socket.io/socket.io.js"></script>
+  <script>
+    const socket = io();
+
+    socket.on('scoreUpdate', (data) => {
+      document.getElementById('home-score').innerText = data.home;
+      document.getElementById('away-score').innerText = data.away;
+    });
+
+    function sendScore(team, points) {
+      socket.emit('changeScore', { team, points });
+    }
+  </script>
+</body>
+</html>
